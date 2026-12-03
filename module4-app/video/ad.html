@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artistic Intelligence Ad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,800;0,6..96,900;1,6..96,400;1,6..96,500;1,6..96,700&family=Instrument+Sans:wght@500;600;700&display=swap">
+<style>
+  body { margin: 0; background: #111; color: #eee; font-family: "Instrument Sans", system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; }
+  canvas { height: min(80vh, 960px); aspect-ratio: 9 / 16; background: #000; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  button { font: 600 15px inherit; padding: 8px 16px; border-radius: 999px; border: 0; cursor: pointer; }
+  #status { font-size: 14px; color: #bbb; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="bar"><button id="play" disabled>▶ Play preview</button><span id="status">Loading…</span></div>
+
+<script src="lib/mp4-muxer.js"></script>
+<script>
+/* Artistic Intelligence: 30-second vertical ad, styled as a fashion-magazine editorial.
+   Our own magazine ("Artistic Intelligence, The Making Issue"), not any real publication's branding.
+   Every frame is drawn on a canvas. The soundtrack is synthesized with Web Audio, plus voice clips.
+   Voice: voice/01-robot.wav is the computer voice. Lines 02–08 use Marley's recordings if they exist
+   (voice/02.m4a, .mp3, or .wav), otherwise the placeholders in voice/placeholder/. */
+(() => {
+const W = 1080, H = 1920, FPS = 30, SR = 48000, M = 72; // M = page margin
+// Palette: burgundy (Red Riding Hood), rust, olive (Green Envy), and deep teal on warm parchment.
+const C = { paper: "#f4eee4", ink: "#2a0e14", gray: "#8a7a72", rule: "#2a0e14", accent: "#b5582c", accentDeep: "#8a3a1a", copper: "#e08a4a",
+  sage: "#8e8f2c", wood: "#c9a27a", plate: "#ece3d5", plateDark: "#1b1b1b", teal: "#17434a", wine: "#551c25", deepTeal: "#0f2a2e" };
+const F = { display: '"Bodoni Moda", "Didot", Georgia, serif', body: '"Instrument Sans", "Helvetica Neue", system-ui, sans-serif' };
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const status = (s) => (document.getElementById("status").textContent = s);
+
+/* ---------- script: captions match the voiceover ---------- */
+const LINES = [
+  { id: "01", text: "Introducing… AI.", robot: true },
+  { id: "02", text: "Not that kind of AI." },
+  { id: "03", text: "Half-finished projects. Supplies you bought twice." },
+  { id: "04", text: "And weeks where you don't make anything at all." },
+  { id: "05", text: "It plans your projects: what you have, what you need, and how long it'll really take." },
+  { id: "06", text: "Saw a craft online? Share it, and it turns into steps you can actually follow." },
+  { id: "07", text: "And every day, something small to make. Five minutes, or a whole weekend. You pick." },
+  { id: "08", text: "Artistic Intelligence. The only AI that makes you an artist." },
+];
+
+/* ---------- easing + drawing helpers ---------- */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eOut5 = (x) => 1 - Math.pow(1 - x, 5);
+const eInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function bg(color) { g.fillStyle = color; g.fillRect(0, 0, W, H); }
+function grain(seed, dark) { const r = rng(seed); g.fillStyle = dark ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.03)"; for (let i = 0; i < 1100; i++) g.fillRect(r() * W, r() * H, 2, 2); }
+/* Text with optional letter-spacing (tracked caps are the editorial signature). */
+function text(str, x, y, font, color, { align = "left", base = "alphabetic", track = 0, alpha = 1 } = {}) {
+  g.save(); g.globalAlpha *= alpha; g.font = font; g.fillStyle = color; g.textAlign = align; g.textBaseline = base;
+  g.letterSpacing = track + "px"; g.fillText(str, x, y);
+  // Didone hairlines vanish on a phone screen; a thin same-color stroke keeps big headlines readable
+  const px = parseFloat((font.match(/(\d+(?:\.\d+)?)px/) || [])[1] || 0);
+  if (font.includes("Bodoni") && px >= 64) { g.lineWidth = Math.max(2, px * 0.014); g.strokeStyle = color; g.lineJoin = "round"; g.strokeText(str, x, y); }
+  g.restore();
+}
+function measure(str, font, track = 0) { g.save(); g.font = font; g.letterSpacing = track + "px"; const w = g.measureText(str).width; g.restore(); return w; }
+/* Largest font size (up to max) that fits str in maxW. */
+function fit(str, style, maxW, max, track = 0) { let s = max; while (s > 20 && measure(str, `${style} ${s}px ${F.display}`, track) > maxW) s -= 4; return s; }
+function rule(x1, y, x2, color = C.ink, w = 3) { g.fillStyle = color; g.fillRect(x1, y - w / 2, x2 - x1, w); }
+function wrap(str, font, maxW) {
+  g.font = font; const words = str.split(" "), lines = []; let cur = "";
+  for (const w of words) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines;
+}
+/* Magazine page header: running title left, issue right, hairline below. */
+function folio(dark, page, p = 1) {
+  const col = dark ? C.paper : C.ink;
+  g.save(); g.globalAlpha = eOut(p);
+  text("ARTISTIC INTELLIGENCE", M, 112, `700 24px ${F.body}`, col, { track: 6 });
+  text(`THE MAKING ISSUE  ·  ${page}`, W - M, 112, `600 24px ${F.body}`, col, { align: "right", track: 4 });
+  rule(M, 140, M + (W - 2 * M) * eOut5(p), col, 2);
+  g.restore();
+}
+/* Kicker (small tracked caps) + big Didone headline that slides up into place. */
+function headline(kicker, lines, y, p, { dark = false, size = 150, italicLast = false, accentLast = false } = {}) {
+  const col = dark ? C.paper : C.ink;
+  if (kicker) text(kicker, M, y, `700 26px ${F.body}`, dark ? C.copper : C.accent, { track: 8, alpha: eOut(seg(p, 0, 0.5)) });
+  lines.forEach((ln, i) => {
+    const q = eOut5(seg(p, 0.1 + i * 0.12, 0.6 + i * 0.12)), last = i === lines.length - 1;
+    const style = last && italicLast ? "italic 500" : "900";
+    const s = fit(ln, style, W - 2 * M, size);
+    const base = y + 20 + (i + 1) * size * 0.98 - size * 0.16;
+    g.save(); g.beginPath(); g.rect(0, base - size * 1.0, W, size * 1.3); g.clip(); // mask: text rises up into place
+    text(ln, M - 6, base + (1 - q) * size * 1.3, `${style} ${s}px ${F.display}`, last && accentLast ? (dark ? C.copper : C.accent) : col);
+    g.restore();
+  });
+}
+/* Phone with an app screenshot (375 x 812) inside. scroll = px of screenshot to offset. */
+function phone(img, cx, top, scale, { scroll = 0, alpha = 1, rot = 0 } = {}) {
+  const sw = 375 * scale, sh = 812 * scale, pad = 16, x = cx - sw / 2;
+  g.save(); g.globalAlpha = alpha;
+  g.translate(cx, top + sh / 2); g.rotate(rot); g.translate(-cx, -(top + sh / 2));
+  g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 80; g.shadowOffsetY = 40;
+  rr(x - pad, top - pad, sw + pad * 2, sh + pad * 2, 60); g.fillStyle = "#050505"; g.fill(); g.shadowColor = "transparent";
+  rr(x, top, sw, sh, 46); g.save(); g.clip(); g.fillStyle = "#fff"; g.fillRect(x, top, sw, sh);
+  if (img) g.drawImage(img, 0, scroll, 375, 812 - scroll, x, top, sw, sh - scroll * scale);
+  g.restore();
+  rr(cx - 60, top + 12, 120, 30, 15); g.fillStyle = "#050505"; g.fill();
+  g.restore();
+  return { x, y: top, s: scale };
+}
+/* Cover line: big serif figure + small tracked label, like the numbers down the side of a cover. */
+function coverLine(big, small, x, y, p, { color = C.ink, accent = C.accent, size = 120 } = {}) {
+  if (p <= 0) return;
+  const q = eOut5(p);
+  g.save(); g.globalAlpha = q; g.translate((1 - q) * -40, 0);
+  text(big, x, y, `900 ${size}px ${F.display}`, accent);
+  wrap(small.toUpperCase(), `700 26px ${F.body}`, 300).forEach((l, i) => text(l, x + 4, y + 50 + i * 36, `700 26px ${F.body}`, color, { track: 4 }));
+  g.restore();
+}
+/* Captions for viewers on mute: a sharp black band, editorial lower third. */
+function caption(str, p, dark) {
+  if (!str || p <= 0) return;
+  const font = `600 46px ${F.body}`, lines = wrap(str, font, W - 2 * M - 40), lh = 60;
+  const h = lines.length * lh + 56, y = H - 120 - h;
+  g.save(); g.globalAlpha = clamp(p * 5) * clamp((1 - p) * 12 + 0.0001);
+  g.fillStyle = dark ? C.paper : C.ink; g.fillRect(M - 20, y, W - 2 * M + 40, h);
+  g.fillStyle = C.accent; g.fillRect(M - 20, y, 10, h);
+  lines.forEach((l, i) => text(l, M + 20, y + 28 + lh * i + 44, font, dark ? C.ink : C.paper));
+  g.restore();
+}
+/* One bold brush stroke, drawn across the frame over time. */
+function brushStroke(x1, y1, x2, y2, width, color, p, seed) {
+  if (p <= 0) return;
+  const r = rng(seed), n = 60, k = Math.floor(n * eOut(clamp(p)));
+  g.save(); g.fillStyle = color;
+  for (let i = 0; i <= k; i++) {
+    const t = i / n, x = lerp(x1, x2, t), y = lerp(y1, y2, t) + Math.sin(t * 5) * 18, w = width * (0.75 + 0.25 * Math.sin(t * Math.PI)) * (0.92 + r() * 0.16);
+    g.beginPath(); g.ellipse(x, y, 28, w / 2, Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, 0, 7); g.fill();
+    if (r() < 0.25) { g.globalAlpha = 0.7; g.fillRect(x, y + w / 2 * (r() < 0.5 ? -1 : 1) * (0.9 + r() * 0.3), 14, 5); g.globalAlpha = 1; }
+  }
+  g.restore();
+}
+
+/* ---------- scenes ---------- */
+// Each scene: draw(t, d, assets) where t = seconds into the scene and d = scene length.
+const S = {};
+
+// 1. Fake tech ad. Cold, glowing, very "artificial intelligence."
+S.intro = (t, d) => {
+  bg("#04060a");
+  g.fillStyle = "rgba(125,249,255,.03)"; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2);
+  const glow = 0.6 + 0.4 * Math.sin(t * 6), a = eOut(seg(t, 0.2, 1.4));
+  text("INTRODUCING", W / 2, 760, `600 40px ${F.body}`, "rgba(180,240,255,.75)", { align: "center", track: 14, alpha: a });
+  g.save(); g.globalAlpha = a; g.shadowColor = "#46e6ff"; g.shadowBlur = 60 * glow;
+  text("AI", W / 2, 1080, `700 ${lerp(300, 340, t / d)}px ${F.body}`, "#dffaff", { align: "center" });
+  text("AI", W / 2, 1080, `700 ${lerp(300, 340, t / d)}px ${F.body}`, "#dffaff", { align: "center" });
+  g.restore();
+  g.fillStyle = `rgba(70,230,255,${0.25 * a})`; g.fillRect(180, 1178, 720 * eInOut(seg(t, 0.6, 2.6)), 2);
+};
+
+// 2. A brush slash kills the tech ad. Cut to a white page: NOT THAT KIND OF AI. Then the masthead.
+S.slash = (t, d) => {
+  const cut = 0.42;
+  if (t < cut) {
+    bg("#04060a");
+    g.save(); g.shadowColor = "#46e6ff"; g.shadowBlur = 40; text("AI", W / 2, 1080, `700 340px ${F.body}`, "#dffaff", { align: "center" }); g.restore();
+    brushStroke(-80, 1250, 1160, 700, 210, C.accent, seg(t, 0, 0.3), 5);
+    return;
+  }
+  const lt = t - cut;
+  bg(C.paper); grain(4);
+  const swap = seg(lt, Math.min(1.3, d * 0.5), Math.min(1.6, d * 0.62));
+  if (swap < 1) {
+    g.save(); g.globalAlpha = 1 - swap;
+    text("NOT THAT", M - 6, 760, `900 ${fit("NOT THAT", "900", W - 2 * M, 230)}px ${F.display}`, C.ink);
+    text("KIND OF", M - 6, 990, `900 ${fit("NOT THAT", "900", W - 2 * M, 230)}px ${F.display}`, C.ink);
+    const ai = eOut5(seg(lt, 0.15, 0.5));
+    text("AI.", M - 6, 1330, `italic 500 ${lerp(200, 380, ai)}px ${F.display}`, C.accent);
+    brushStroke(M, 1370, M + 620, 1350, 30, C.ink, seg(lt, 0.4, 0.8), 8);
+    g.restore();
+  }
+  if (swap > 0) {
+    const q = eOut5(swap);
+    g.save(); g.globalAlpha = q;
+    text("THE MAKING ISSUE", W / 2, 600, `700 30px ${F.body}`, C.accent, { align: "center", track: 12 });
+    rule(lerp(W / 2, M, q), 650, lerp(W / 2, W - M, q), C.ink, 3);
+    const s1 = fit("ARTISTIC", "900", W - 2 * M, 260, 4);
+    text("ARTISTIC", W / 2, 870, `900 ${s1}px ${F.display}`, C.ink, { align: "center", track: 4 });
+    text("Intelligence", W / 2, 1060, `italic 400 ${fit("Intelligence", "italic 400", W - 2 * M, 200)}px ${F.display}`, C.ink, { align: "center" });
+    rule(lerp(W / 2, M, q), 1130, lerp(W / 2, W - M, q), C.ink, 3);
+    g.restore();
+  }
+};
+
+// 3. "BEFORE": three still-life plates on black, with fashion-credit captions.
+function chair(x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const paint = (px, py, pw, ph) => { g.fillStyle = C.wood; g.fillRect(px, py, pw, ph); const cut = 130; if (px < cut) { g.fillStyle = C.sage; g.fillRect(px, py, Math.min(pw, cut - px), ph); } };
+  paint(-20, -380, 30, 380); paint(230, -380, 30, 380);
+  for (let i = 0; i < 3; i++) paint(-20, -360 + i * 70, 280, 34);
+  paint(-40, 0, 320, 44); paint(-20, 44, 30, 300); paint(230, 44, 30, 300);
+  g.restore();
+}
+function glueGun(x, y, s, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  rr(-150, -50, 260, 100, 40); g.fillStyle = C.accent; g.fill(); rr(-90, 30, 70, 170, 24); g.fill();
+  rr(110, -18, 70, 36, 12); g.fillStyle = "#c9ccc6"; g.fill(); rr(170, -8, 50, 16, 8); g.fillStyle = C.ink; g.fill();
+  rr(-260, -12, 120, 24, 12); g.fillStyle = "#f3f1e6"; g.fill();
+  g.restore();
+}
+/* A landscape painting that's only a pencil sketch so far: canvas on an easel, no paint yet. */
+function landscape(x, y) {
+  g.save(); g.translate(x, y);
+  // easel legs and ledge
+  g.fillStyle = C.wood;
+  g.save(); g.rotate(0.12); g.fillRect(-250, -340, 22, 760); g.restore();
+  g.save(); g.rotate(-0.12); g.fillRect(228, -340, 22, 760); g.restore();
+  g.fillRect(-14, -380, 28, 760);
+  g.fillRect(-310, 170, 620, 26);
+  // canvas
+  const cw = 560, ch = 400, cx = -cw / 2, cy = 170 - ch;
+  g.fillStyle = "#d8d4ca"; g.fillRect(cx + 10, cy + 10, cw, ch);
+  g.fillStyle = "#fbfaf6"; g.fillRect(cx, cy, cw, ch);
+  // pencil sketch: hills, a sun, a lake line, two pines
+  g.strokeStyle = "rgba(60,60,60,.7)"; g.lineWidth = 4; g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(cx + 20, cy + 250); g.lineTo(cx + 150, cy + 120); g.lineTo(cx + 230, cy + 190); g.lineTo(cx + 340, cy + 80); g.lineTo(cx + 540, cy + 240); g.stroke();
+  g.beginPath(); g.arc(cx + 440, cy + 95, 38, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(cx + 20, cy + 290); g.bezierCurveTo(cx + 200, cy + 270, cx + 360, cy + 305, cx + 540, cy + 285); g.stroke();
+  g.lineWidth = 2; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(cx + 120 + k * 70, cy + 330 + (k % 2) * 14); g.lineTo(cx + 170 + k * 70, cy + 330 + (k % 2) * 14); g.stroke(); }
+  g.lineWidth = 4; [[cx + 70, cy + 300], [cx + 110, cy + 315]].forEach(([tx, ty]) => { g.beginPath(); g.moveTo(tx - 26, ty); g.lineTo(tx, ty - 90); g.lineTo(tx + 26, ty); g.closePath(); g.stroke(); });
+  // the pencil, resting on the ledge
+  g.save(); g.translate(120, 160); g.rotate(-0.05);
+  g.fillStyle = "#c9963c"; g.fillRect(-90, -9, 160, 18); g.fillStyle = "#e9c9a0"; g.beginPath(); g.moveTo(70, -9); g.lineTo(100, 0); g.lineTo(70, 9); g.fill();
+  g.fillStyle = C.accent; g.fillRect(-110, -9, 20, 18);
+  g.restore();
+  g.restore();
+}
+S.before = (t, d) => {
+  bg(C.wine); grain(12, true);
+  folio(true, "p. 12", seg(t, 0, 0.5));
+  headline("BEFORE", ["Unfinished."], 210, seg(t, 0, 0.8), { dark: true, size: 190, italicLast: true });
+  // plates get uneven time: the glue-gun credit is the longest read
+  const cut1 = d * 0.28, cut2 = d * 0.58, i = t < cut1 ? 0 : t < cut2 ? 1 : 2, lt = t - [0, cut1, cut2][i];
+  // plate (the "photograph"), slow push-in
+  const px = M, py = 540, pw = W - 2 * M, ph = 820, z = 1 + lt * 0.035;
+  g.fillStyle = C.plate; g.fillRect(px, py, pw, ph);
+  g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
+  g.translate(W / 2, py + ph / 2); g.scale(z, z); g.translate(-W / 2, -(py + ph / 2));
+  if (i === 0) chair(W / 2 - 120, py + 520, 1.05);
+  else if (i === 1) landscape(W / 2, py + ph / 2 + 60);
+  else { glueGun(W / 2 - 70, py + 330, 1.05, -0.06); glueGun(W / 2 + 110, py + 560, 1.05, 0.08); }
+  g.restore();
+  // credit line under the plate
+  const credits = [["THE CHAIR", "A steal at the thrift store, half stripped of paint...Since March."],
+    ["A LANDSCAPE PAINTING", "Sketched the base, waiting on actual paint."],
+    ["THE GLUE GUNS", "One purchased a year ago, the second purchased because who remembers what they bought a year ago."]];
+  const [k, v] = credits[i], q = eOut(seg(lt, 0.05, 0.35));
+  text(String(i + 1).padStart(2, "0"), px, py + ph + 70, `italic 500 52px ${F.display}`, C.copper, { alpha: q });
+  text(k, px + 90, py + ph + 62, `700 26px ${F.body}`, C.paper, { track: 6, alpha: q });
+  const cf = `italic 400 34px ${F.display}`;
+  wrap(v, cf, pw - 90).forEach((l, n) => text(l, px + 90, py + ph + 106 + n * 42, cf, "rgba(246,244,239,.75)", { alpha: q }));
+};
+
+// 4. The quiet months: one giant zero.
+S.quiet = (t, d) => {
+  bg(C.paper); grain(19);
+  folio(false, "p. 13", 1);
+  headline("THE QUIET MONTHS", [], 230, seg(t, 0, 0.6));
+  const q = eOut5(seg(t, 0.05, 0.6));
+  g.save(); g.globalAlpha = q;
+  text("0", W / 2 + (1 - q) * 60, 1220, `italic 400 ${lerp(1000, 900, q)}px ${F.display}`, C.ink, { align: "center" });
+  g.restore();
+  text("THINGS MADE THIS WEEK", W / 2, 1340, `700 32px ${F.body}`, C.accent, { align: "center", track: 10, alpha: eOut(seg(t, 0.4, 0.8)) });
+  // the endless feed, small and gray, like it's taking up the whole week anyway
+  const fx = M, fy = 1390, fw = W - 2 * M, off = (t * 420) % 180;
+  g.save(); g.beginPath(); g.rect(fx, fy, fw, 120); g.clip(); g.globalAlpha = 0.35 * eOut(seg(t, 0.3, 0.8));
+  for (let k = -1; k < 7; k++) { g.fillStyle = k % 2 ? "#d8cbbb" : "#e6dccf"; g.fillRect(fx + k * 180 - off, fy + 20, 160, 90); }
+  g.restore();
+};
+
+// 5. The plan: app screen on the right, cover lines down the left.
+S.plan = (t, d, A) => {
+  bg(C.paper); grain(23);
+  folio(false, "p. 24", 1);
+  headline("MY PROJECTS", ["The Plan."], 210, seg(t, 0, 0.7), { size: 200, italicLast: true });
+  const rise = eOut5(seg(t, 0.1, 0.8)), scroll = 140 * eInOut(seg(t, 1.6, 2.8));
+  phone(A.projects, 760, lerp(H, 560, rise), 1.16, { scroll, rot: 0.03 });
+  coverLine("$52", "left to buy, and nothing you already own", M, 760, seg(t, 0.7, 1.1));
+  coverLine("32h", "of drying time, accounted for", M, 1010, seg(t, 1.1, 1.5), { accent: C.ink });
+  coverLine("10", "days to the deadline. On track.", M, 1260, seg(t, 1.5, 1.9));
+};
+
+// 6. From feed to finished: a post becomes a plan.
+S.feed = (t, d, A) => {
+  bg(C.deepTeal); grain(29, true);
+  folio(true, "p. 31", 1);
+  headline("IMPORT", ["From feed", "to finished."], 210, seg(t, 0, 0.8), { dark: true, size: 170, italicLast: true, accentLast: true });
+  const fly = eInOut(seg(t, 1.2, 1.8)), cardA = 1 - seg(t, 1.5, 1.8);
+  phone(A.import, W / 2, 680, 1.2, { alpha: eOut(seg(t, 1.7, 2.2)) });
+  if (cardA > 0.01) {
+    const pop = eOut5(seg(t, 0.2, 0.7)), s = lerp(1, 0.3, fly) * lerp(0.9, 1, pop);
+    g.save(); g.translate(W / 2, lerp(1130, 1150, fly)); g.rotate(lerp(-0.04, 0, fly)); g.scale(s, s); g.globalAlpha = cardA * pop;
+    g.fillStyle = "#fff"; g.fillRect(-360, -440, 720, 900);
+    g.fillStyle = C.wine; g.fillRect(-330, -410, 660, 480);
+    // a light-up cardboard Riptide: bronze leaf-shaped blade glowing down the middle, dark grip, crossguard
+    g.save(); g.beginPath(); g.rect(-330, -410, 660, 480); g.clip();
+    g.translate(0, -170); g.rotate(-0.42);
+    const glow = g.createRadialGradient(60, 0, 10, 60, 0, 300);
+    glow.addColorStop(0, "rgba(255,190,110,.55)"); glow.addColorStop(1, "rgba(255,190,110,0)");
+    g.fillStyle = glow; g.fillRect(-300, -300, 700, 600);
+    // blade (leaf shape), bronze, with a lit center channel
+    g.beginPath(); g.moveTo(-105, -20); g.bezierCurveTo(40, -30, 150, -42, 230, -24); g.lineTo(300, 0); g.lineTo(230, 24);
+    g.bezierCurveTo(150, 42, 40, 30, -105, 20); g.closePath();
+    const bronze = g.createLinearGradient(0, -40, 0, 40); bronze.addColorStop(0, "#e0a35f"); bronze.addColorStop(0.5, "#a9662c"); bronze.addColorStop(1, "#7a4319");
+    g.fillStyle = bronze; g.fill();
+    g.beginPath(); g.moveTo(-100, 0); g.bezierCurveTo(60, -7, 180, -9, 285, 0); g.bezierCurveTo(180, 9, 60, 7, -100, 0); g.closePath();
+    g.save(); g.shadowColor = "#ffd59a"; g.shadowBlur = 30; g.fillStyle = "#ffe2b0"; g.fill(); g.restore();
+    // crossguard, grip, pommel
+    rr(-128, -58, 26, 116, 10); g.fillStyle = "#c98a45"; g.fill();
+    rr(-250, -17, 124, 34, 14); g.fillStyle = "#3a1c12"; g.fill();
+    g.strokeStyle = "rgba(201,138,69,.7)"; g.lineWidth = 3; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(-235 + k * 22, -17); g.lineTo(-222 + k * 22, 17); g.stroke(); }
+    g.beginPath(); g.arc(-262, 0, 22, 0, 7); g.fillStyle = "#c98a45"; g.fill();
+    g.restore();
+    text("Light-up cardboard Riptide,", -330, 136, `700 40px ${F.body}`, C.ink);
+    text("Percy Jackson's sword ⚡", -330, 184, `700 40px ${F.body}`, C.ink);
+    text("poster board, craft foam, PVC pipe,", -330, 238, `500 30px ${F.body}`, "#555");
+    text("coat hanger, flashlight, spray paint…", -330, 278, `500 30px ${F.body}`, "#555");
+    text("#percyjackson · by @radbuilds3000", -330, 330, `600 30px ${F.body}`, C.accent);
+    const pulse = 1 + 0.05 * Math.sin(t * 10) * (t < 1.2 ? 1 : 0);
+    g.save(); g.translate(200, 390); g.scale(pulse, pulse); g.fillStyle = C.ink; g.fillRect(-130, -42, 260, 84);
+    text("SHARE ↗", 0, 13, `700 34px ${F.body}`, "#fff", { align: "center", track: 6 }); g.restore();
+    g.restore();
+  }
+};
+
+// 7. Daily Spark: three numbered cover lines + "You pick."
+S.spark = (t, d, A) => {
+  bg(C.paper); grain(31);
+  folio(false, "p. 40", 1);
+  headline("DAILY SPARK", ["Something", "every day."], 210, seg(t, 0, 0.8), { size: 170, italicLast: true });
+  const rise = eOut5(seg(t, 0.2, 0.9)), scroll = 260 * eInOut(seg(t, 1.8, 3.0));
+  phone(A.spark, 790, lerp(H, 640, rise), 1.0, { scroll, rot: 0.03 });
+  [["01", "Sketch", "5 minutes"], ["02", "Study", "30 minutes"], ["03", "Masterpiece", "a weekend"]].forEach(([n, name, time], i) => {
+    const q = eOut5(seg(t, 0.6 + i * 0.3, 1.0 + i * 0.3)); if (q <= 0) return;
+    const y = 780 + i * 230;
+    g.save(); g.globalAlpha = q; g.translate((1 - q) * -40, 0);
+    text(n, M, y, `italic 500 54px ${F.display}`, C.accent);
+    text(name, M, y + 84, `900 ${fit(name, "900", 440, 92)}px ${F.display}`, C.ink);
+    text(time.toUpperCase(), M + 4, y + 130, `700 26px ${F.body}`, C.gray, { track: 5 });
+    g.restore();
+  });
+  const yp = eOut5(seg(t, 1.9, 2.4));
+  if (yp > 0) { g.save(); g.globalAlpha = yp; text("You pick.", M - 4, 1540 + (1 - yp) * 40, `italic 500 140px ${F.display}`, C.teal); g.restore(); }
+};
+
+// 8. The cover. Creativity has never needed a headline.
+S.cover = (t, d) => {
+  bg(C.paper); grain(71);
+  const a = eOut5(seg(t, 0, 0.5));
+  // masthead
+  g.save(); g.globalAlpha = a;
+  const s1 = fit("ARTISTIC", "900", W - 2 * M, 270, 6);
+  text("ARTISTIC", W / 2, 330, `900 ${s1}px ${F.display}`, C.ink, { align: "center", track: 6 });
+  text("Intelligence", W / 2, 470, `italic 400 ${fit("Intelligence", "italic 400", 700, 140)}px ${F.display}`, C.ink, { align: "center" });
+  rule(M, 520, W - M, C.ink, 3);
+  text("THE MAKING ISSUE", M, 570, `700 24px ${F.body}`, C.ink, { track: 6 });
+  text("$4.99 ONCE · FREE WITH .EDU", W - M, 570, `700 24px ${F.body}`, C.accent, { align: "right", track: 4 });
+  g.restore();
+  // the headline, one word at a time
+  const words = [["CREATIVITY", "900", C.ink], ["has never needed a", "italic 400", C.ink], ["HEADLINE.", "900", C.accent]];
+  words.forEach(([w, style, col], i) => {
+    const q = eOut5(seg(t, 0.35 + i * 0.22, 0.8 + i * 0.22)); if (q <= 0) return;
+    const sz = fit(w, style, W - 2 * M, i === 1 ? 170 : 240, i === 1 ? 0 : 2), y = [900, 1090, 1300][i];
+    g.save(); g.beginPath(); g.rect(0, y - sz * 1.0, W, sz * 1.3); g.clip();
+    text(w, W / 2, y + (1 - q) * sz, `${style} ${sz}px ${F.display}`, col, { align: "center", track: i === 1 ? 0 : 2 });
+    g.restore();
+  });
+  const c = eOut(seg(t, 1.2, 1.8));
+  g.save(); g.globalAlpha = c;
+  rule(M, 1420, W - M, C.ink, 2);
+  text("Make something today,", W / 2, 1515, `italic 500 70px ${F.display}`, C.ink, { align: "center" });
+  text("and make today SOMETHING.", W / 2, 1600, `italic 500 ${fit("and make today SOMETHING.", "italic 500", W - 2 * M, 70)}px ${F.display}`, C.ink, { align: "center" });
+  text("MARRALTMAN.GITHUB.IO/MODULE4-APP", W / 2, 1690, `700 26px ${F.body}`, C.gray, { align: "center", track: 5 });
+  g.restore();
+};
+
+/* ---------- timeline built from the actual voice lengths ---------- */
+// [scene, line index, voice start offset, minimum scene length]
+const PLAN = [["intro", 0, 0.4, 3.2], ["slash", 1, 0.55, 2.7], ["before", 2, 0.15, 5.1], ["quiet", 3, 0.1, 2.3],
+  ["plan", 4, 0.25, 4.3], ["feed", 5, 0.2, 3.6], ["spark", 6, 0.2, 3.8], ["cover", 7, 0.35, 3.4]];
+const DARK = new Set(["before", "feed"]);
+let TL = [], TOTAL = 0;
+function buildTimeline(voices) {
+  TL = []; let at = 0;
+  for (const [name, li, off, min] of PLAN) {
+    const v = voices[li], dur = Math.max(min, off + v.duration + 0.35);
+    TL.push({ name, start: at, dur, vStart: at + off, vDur: v.duration, line: LINES[li], buf: v });
+    at += dur;
+  }
+  TOTAL = at + 0.4;
+}
+function drawFrame(time) {
+  let sc = TL[TL.length - 1];
+  for (const s of TL) if (time >= s.start && time < s.start + s.dur) { sc = s; break; }
+  const t = time - sc.start;
+  // hard cut with a small camera "settle" at the top of each scene
+  const settle = 1 + 0.025 * (1 - eOut(seg(t, 0, 0.45)));
+  g.save(); g.translate(W / 2, H / 2); g.scale(settle, settle); g.translate(-W / 2, -H / 2);
+  S[sc.name](t, sc.dur, ASSETS);
+  g.restore();
+  if (!["intro", "slash", "cover"].includes(sc.name)) caption(sc.line.text, seg(time, sc.vStart - 0.1, sc.vStart + sc.vDur + 0.3), DARK.has(sc.name));
+  // white flash on the cut into the cover, fade from/to black at the ends
+  const last = TL[TL.length - 1];
+  const flash = 1 - seg(time, last.start, last.start + 0.25);
+  if (time >= last.start && flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * 0.9})`; g.fillRect(0, 0, W, H); }
+  const fin = seg(time, 0, 0.35), fout = seg(time, TOTAL - 0.3, TOTAL);
+  if (fin < 1 || fout > 0) { g.fillStyle = `rgba(0,0,0,${Math.max(1 - fin, fout)})`; g.fillRect(0, 0, W, H); }
+}
+
+/* ---------- loading ---------- */
+const ASSETS = {};
+function loadImg(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+function loadBytes(url) {
+  return new Promise((res) => {
+    const x = new XMLHttpRequest(); x.open("GET", url); x.responseType = "arraybuffer";
+    x.onload = () => res((x.status === 200 || x.status === 0) && x.response && x.response.byteLength ? x.response : null);
+    x.onerror = () => res(null); x.send();
+  });
+}
+const decodeCtx = new OfflineAudioContext(1, 1, SR);
+function trimSilence(buf) {
+  const d = buf.getChannelData(0), th = 0.012; let a = 0, b = d.length - 1;
+  while (a < b && Math.abs(d[a]) < th) a++; while (b > a && Math.abs(d[b]) < th) b--;
+  a = Math.max(0, a - Math.floor(0.03 * buf.sampleRate)); b = Math.min(d.length - 1, b + Math.floor(0.08 * buf.sampleRate));
+  const out = new AudioBuffer({ length: b - a + 1, numberOfChannels: 1, sampleRate: buf.sampleRate });
+  out.copyToChannel(d.slice(a, b + 1), 0); return out;
+}
+async function loadVoice(line) {
+  const tries = line.robot ? ["voice/01-robot.wav"] : ["m4a", "mp3", "wav"].map((e) => `voice/${line.id}.${e}`).concat([`voice/placeholder/${line.id}.wav`]);
+  for (const u of tries) {
+    const bytes = await loadBytes(u); if (!bytes) continue;
+    try { const b = await decodeCtx.decodeAudioData(bytes); const tb = trimSilence(b); tb.src = u; return tb; } catch (e) { /* not decodable, try next */ }
+  }
+  throw new Error("Missing voice clip " + line.id + ". If you double-clicked this file, run it with: node video/render.mjs --preview");
+}
+
+/* ---------- soundtrack: tech hum, record-scratch, then a runway beat ---------- */
+function noiseBuffer(ctx, secs) { const b = ctx.createBuffer(1, Math.floor(SR * secs), SR), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+async function renderAudio() {
+  const ctx = new OfflineAudioContext(2, Math.ceil(SR * TOTAL), SR);
+  const master = ctx.createDynamicsCompressor(); master.threshold.value = -10; master.ratio.value = 4; master.connect(ctx.destination);
+  const music = ctx.createGain(); music.connect(master);
+  const T_CUT = TL[1].start;
+
+  // cold synth hum under the "tech ad" intro, with a tape-stop at the cut
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520; lp.connect(music);
+  const humG = ctx.createGain(); humG.connect(lp);
+  humG.gain.setValueAtTime(0, 0); humG.gain.linearRampToValueAtTime(0.16, 1.2); humG.gain.setValueAtTime(0.16, T_CUT - 0.05); humG.gain.linearRampToValueAtTime(0, T_CUT + 0.35);
+  for (const [f, type] of [[55, "sawtooth"], [55.6, "sawtooth"], [110, "sine"], [164.8, "triangle"]]) {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+    o.frequency.setValueAtTime(f, T_CUT - 0.02); o.frequency.exponentialRampToValueAtTime(f * 0.25, T_CUT + 0.35);
+    o.connect(humG); o.start(0); o.stop(T_CUT + 0.4);
+  }
+  // record-scratch
+  const sc = ctx.createBufferSource(); sc.buffer = noiseBuffer(ctx, 0.45);
+  const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 6;
+  bp.frequency.setValueAtTime(2600, T_CUT); bp.frequency.exponentialRampToValueAtTime(500, T_CUT + 0.16); bp.frequency.exponentialRampToValueAtTime(1800, T_CUT + 0.32);
+  const scG = ctx.createGain(); scG.gain.setValueAtTime(0.8, T_CUT); scG.gain.exponentialRampToValueAtTime(0.01, T_CUT + 0.44);
+  sc.connect(bp).connect(scG).connect(master); sc.start(T_CUT);
+
+  // runway beat, 122 bpm, Am – F – C – G
+  const bpm = 122, beat = 60 / bpm, start = T_CUT + 0.42, end = TOTAL - 0.25;
+  const roots = [57, 53, 48, 55], chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  const hatBuf = noiseBuffer(ctx, 0.08), clapBuf = noiseBuffer(ctx, 0.2);
+  const kick = (tt, v = 0.9) => { const o = ctx.createOscillator(), e = ctx.createGain(); o.frequency.setValueAtTime(150, tt); o.frequency.exponentialRampToValueAtTime(42, tt + 0.13); e.gain.setValueAtTime(v, tt); e.gain.exponentialRampToValueAtTime(0.001, tt + 0.38); o.connect(e).connect(music); o.start(tt); o.stop(tt + 0.4); };
+  const hat = (tt, v) => { const s = ctx.createBufferSource(); s.buffer = hatBuf; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 8000; const e = ctx.createGain(); e.gain.setValueAtTime(v, tt); e.gain.exponentialRampToValueAtTime(0.001, tt + 0.05); s.connect(f).connect(e).connect(music); s.start(tt); };
+  const clap = (tt) => { const s = ctx.createBufferSource(); s.buffer = clapBuf; const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = 1.2; const e = ctx.createGain(); e.gain.setValueAtTime(0.32, tt); e.gain.exponentialRampToValueAtTime(0.001, tt + 0.16); s.connect(f).connect(e).connect(music); s.start(tt); };
+  const bass = (tt, m, len) => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(m - 24); const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(900, tt); f.frequency.exponentialRampToValueAtTime(180, tt + len); const e = ctx.createGain(); e.gain.setValueAtTime(0.0001, tt); e.gain.exponentialRampToValueAtTime(0.22, tt + 0.01); e.gain.exponentialRampToValueAtTime(0.001, tt + len); o.connect(f).connect(e).connect(music); o.start(tt); o.stop(tt + len + 0.02); };
+  const stab = (tt, notes, v = 0.07, len = 0.32) => notes.forEach((m) => [0, 7].forEach((det) => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = det - 3.5; const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(3200, tt); f.frequency.exponentialRampToValueAtTime(500, tt + len); const e = ctx.createGain(); e.gain.setValueAtTime(v, tt); e.gain.exponentialRampToValueAtTime(0.001, tt + len); o.connect(f).connect(e).connect(music); o.start(tt); o.stop(tt + len + 0.02); }));
+  let bar = 0;
+  for (let t0 = start; t0 < end; t0 += beat * 4, bar++) {
+    const ch = chords[bar % 4], root = roots[bar % 4];
+    for (let b = 0; b < 4; b++) {
+      const tt = t0 + b * beat; if (tt > end) break;
+      kick(tt); if (b % 2) clap(tt);
+      hat(tt + beat / 2, 0.14); hat(tt + beat / 4, 0.04); hat(tt + (3 * beat) / 4, 0.04);
+      bass(tt + beat / 2, root, beat * 0.45);
+    }
+    stab(t0, ch); stab(t0 + beat * 2.5, ch, 0.05, 0.2);
+  }
+  // cover hit: kick, big chord, and a cymbal-like wash
+  const hit = TL[TL.length - 1].start;
+  kick(hit, 1); stab(hit, [45, 57, 60, 64, 69], 0.09, 2.2);
+  const wash = ctx.createBufferSource(); wash.buffer = noiseBuffer(ctx, 2); const wf = ctx.createBiquadFilter(); wf.type = "highpass"; wf.frequency.value = 5000; const we = ctx.createGain(); we.gain.setValueAtTime(0.12, hit); we.gain.exponentialRampToValueAtTime(0.001, hit + 1.8); wash.connect(wf).connect(we).connect(master); wash.start(hit);
+  music.gain.setValueAtTime(1, 0); music.gain.setValueAtTime(1, TOTAL - 1.2); music.gain.linearRampToValueAtTime(0, TOTAL);
+
+  // voice, with the music ducked under each line
+  const voiceBus = ctx.createGain(); voiceBus.gain.value = 1.15; voiceBus.connect(master);
+  TL.forEach((s, i) => {
+    const src = ctx.createBufferSource(); src.buffer = s.buf;
+    if (s.line.robot) {
+      const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 3200;
+      const dl = ctx.createDelay(); dl.delayTime.value = 0.09; const fb = ctx.createGain(); fb.gain.value = 0.35;
+      src.connect(f); f.connect(voiceBus); f.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(voiceBus);
+    } else src.connect(voiceBus);
+    src.start(s.vStart);
+    if (i > 0) { music.gain.setTargetAtTime(0.38, s.vStart - 0.05, 0.08); music.gain.setTargetAtTime(1, s.vStart + s.vDur + 0.05, 0.25); }
+  });
+  return ctx.startRendering();
+}
+
+/* ---------- export to MP4 (H.264 + AAC) ---------- */
+async function renderMp4(onProgress = () => {}) {
+  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: "in-memory",
+    video: { codec: "avc", width: W, height: H, frameRate: FPS }, audio: { codec: "aac", numberOfChannels: 2, sampleRate: SR } });
+  let vErr = null, aErr = null;
+  const ve = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => (vErr = e) });
+  ve.configure({ codec: "avc1.640028", width: W, height: H, bitrate: 8_000_000, framerate: FPS, avc: { format: "avc" } });
+  const frames = Math.round(TOTAL * FPS);
+  for (let f = 0; f < frames; f++) {
+    drawFrame(f / FPS);
+    const vf = new VideoFrame(cv, { timestamp: Math.round((f * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+    ve.encode(vf, { keyFrame: f % (FPS * 2) === 0 }); vf.close();
+    while (ve.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 2));
+    if (vErr) throw vErr;
+    if (f % 30 === 0) onProgress(`Video frame ${f} / ${frames}`);
+  }
+  await ve.flush(); ve.close();
+  onProgress("Mixing audio…");
+  const audio = await renderAudio();
+  const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => (aErr = e) });
+  ae.configure({ codec: "mp4a.40.2", numberOfChannels: 2, sampleRate: SR, bitrate: 160_000 });
+  const L = audio.getChannelData(0), R = audio.getChannelData(1), N = 1024;
+  for (let i = 0; i < L.length; i += N) {
+    const n = Math.min(N, L.length - i), data = new Float32Array(n * 2);
+    data.set(L.subarray(i, i + n), 0); data.set(R.subarray(i, i + n), n);
+    ae.encode(new AudioData({ format: "f32-planar", sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i * 1e6) / SR), data }));
+    if (aErr) throw aErr;
+  }
+  await ae.flush(); ae.close();
+  muxer.finalize();
+  return new Uint8Array(muxer.target.buffer);
+}
+
+/* ---------- live preview with sound ---------- */
+let audioCache = null;
+async function preview() {
+  status("Mixing audio…");
+  audioCache = audioCache || (await renderAudio());
+  const ac = new AudioContext(), src = ac.createBufferSource(); src.buffer = audioCache; src.connect(ac.destination);
+  const t0 = ac.currentTime + 0.1; src.start(t0); status("Playing");
+  const loop = () => { const t = ac.currentTime - t0; if (t < TOTAL) { drawFrame(Math.max(0, t)); requestAnimationFrame(loop); } else { status(`Done · ${TOTAL.toFixed(1)} s`); ac.close(); } };
+  loop();
+}
+
+/* ---------- boot ---------- */
+window.AD = { ready: (async () => {
+  await Promise.all([`900 100px ${F.display}`, `800 100px ${F.display}`, `italic 400 100px ${F.display}`, `italic 500 100px ${F.display}`, `700 100px ${F.body}`, `600 100px ${F.body}`, `500 100px ${F.body}`].map((f) => document.fonts.load(f)));
+  [ASSETS.projects, ASSETS.import, ASSETS.spark] = await Promise.all(["assets/projects.png", "assets/import.png", "assets/spark-clean.png"].map(loadImg));
+  const voices = []; for (const l of LINES) voices.push(await loadVoice(l));
+  buildTimeline(voices);
+  drawFrame(TL[TL.length - 1].start + 2.5);
+  const play = document.getElementById("play"); play.disabled = false; play.onclick = preview;
+  status(`Ready · ${TOTAL.toFixed(1)} s · voices: ${voices.map((v) => v.src.replace("voice/", "")).join(", ")}`);
+  return { total: TOTAL, voices: voices.map((v) => v.src), scenes: TL.map((s) => [s.name, +s.start.toFixed(2), +s.dur.toFixed(2)]) };
+})().catch((e) => { status(e.message); throw e; }),
+  renderMp4, drawFrame, get total() { return TOTAL; } };
+})();
+</script>
+</body>
+</html>

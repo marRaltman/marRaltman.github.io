@@ -11,6 +11,7 @@ The name is a deliberate play on "artificial intelligence." Keep the full name "
 3. `solution.md` — what the app does, mapped back to each problem point.
 4. `web-page.md` — landing-page copy for the app.
 5. `ad-script.md` — a 30-second video ad script.
+6. `business-case.md` — one-page summary of the business case, linking to the files above. Keep its numbers in sync with them.
 
 If the problem changes, update the files downstream of it so they stay consistent.
 
@@ -27,7 +28,7 @@ Keep every file consistent with these:
 - **Private or shared:** the user picks for each task they add or import. The app suggests a level; the user can change it.
 - **Not social media:** a private notebook with a shared task library. No feed, algorithm, likes, comments, following, ads, promoted posts, or monetized accounts.
 - **Leveling up:** never automatic. After about 30 days in a row (at least one task a day), the app asks if the user wants harder tasks; "not yet" means it asks again in 30 days.
-- **Price:** one-time purchase. Free for valid `.edu` emails. Sign-up asks for a main and a backup email so users keep their account and free access after graduation. A `.edu` account never has to pay later; only a brand-new non-`.edu` account pays.
+- **Price:** one-time purchase of $4.99 (decided 2026-12-03). Free for valid `.edu` emails. Sign-up asks for a main and a backup email so users keep their account and free access after graduation. A `.edu` account never has to pay later; only a brand-new non-`.edu` account pays.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 # Web Page: Artistic Intelligence landing page copy
 
-Copy for a one-page site, top to bottom.
+Copy for the one-page site in `web-page.html`, top to bottom. Features that are planned but not in the prototype yet are marked *coming soon* (see `solution.md`).
 
 ---
 
@@ -14,13 +14,13 @@ Copy for a one-page site, top to bottom.
 
 A planner for your craft and DIY projects, plus a small creative task every day. Finish what you started, and make something even on busy days.
 
-**[Start making]**
+**[Try it now · Open the app]** · **[Students · Free with .edu]**
 
 ---
 
 ## The problem
 
-There's a half-painted dresser in the garage, two of the same glue gun in the drawer, and you haven't made anything in a month. You didn't run out of creativity. You ran out of a plan, and a place to start.
+There's a half-stripped chair from the thrift store in the corner, two of the same glue gun in the drawer, and you haven't made anything in a month. You didn't run out of creativity. You ran out of a plan, and a place to start.
 
 ---
 
@@ -32,7 +32,7 @@ Put in your own projects and get a real plan.
 
 - **Supply shelf:** know what you have before you buy.
 - **Step timeline:** honest time estimates, drying time included.
-- **Budget view:** totals and cheaper swaps.
+- **Budget view:** totals, plus cheaper swaps *(coming soon)*.
 - **Priority ranking:** keep the project with the deadline on track.
 
 ### Daily Spark
@@ -43,7 +43,7 @@ A new creative prompt every day. You pick how much you've got.
 - **Study:** 30 minutes. *Make a bookmark from an old magazine page.*
 - **Masterpiece:** a weekend. *Turn a thrifted frame into a mosaic mirror.*
 
-Prompts use supplies you already own. After 30 days in a row, the app asks if you're ready for harder ones. You decide.
+Each task shows which supplies are already on your shelf. Prompts built only from what you own are *coming soon*. After 30 days in a row, the app asks if you're ready for harder ones. You decide.
 
 ### Save it from your feed
 
@@ -55,11 +55,23 @@ See a craft on TikTok, Instagram, or Pinterest? Share the post to Artistic Intel
 
 **1. Tell it what you like.** Painting, sewing, woodworking, paper, anything.
 
-**2. Add your projects.** Describe them, paste a tutorial link, or share a post.
+**2. Add your projects.** Describe them or share a post. Tutorial links *(coming soon)*.
 
 **3. Open it each day.** Work on a project step or take today's Spark.
 
 **4. Watch it add up.** A private photo gallery and a streak of every day you made something.
+
+---
+
+## The ad
+
+**Label:** Watch
+
+### Creativity has never needed *a headline.*
+
+About thirty seconds, drawn frame by frame in code. Captioned, so it works with the sound off.
+
+*(Embedded video: `video/artistic-intelligence-ad.mp4`, with the final cover as its preview image.)*
 
 ---
 
@@ -71,7 +83,7 @@ No algorithm. No ads. No promoted posts. Your projects and photos stay yours. Th
 
 ## Price
 
-**Pay once. Keep it.** No subscription.
+**Pay once. Keep it.** $4.99, one time. No subscription.
 
 **Students and educators: free** with a valid `.edu` email. Add a backup email when you sign up, and your account (and free access) stays with you after graduation.
 
@@ -87,7 +99,7 @@ Even short bursts of art making can lower stress, and people who do something cr
 
 ### Make something today.
 
-**[Get Artistic Intelligence]** · **[Free with .edu]**
+**[Try it now · Open the app]** · **[Students · Free with .edu]**
 
 ---
 

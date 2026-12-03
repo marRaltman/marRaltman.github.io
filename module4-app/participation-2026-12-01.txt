@@ -1,0 +1,51 @@
+MGMT 342 - Module 4 Build: Participation Summary
+Marley Renee
+Tuesday, December 1, 2026
+Project: Artistic Intelligence ("AI," not that kind of AI)
+
+WHAT I DID TODAY
+
+Today I worked with Claude Code, an AI coding agent, to move my Module 4 project from planning documents to finished deliverables.
+
+1. Checked my project against the assignment
+   - Compared my module4-app folder to the four graded parts: web app, website, video, and business case (75 points each).
+   - Found that the website was mostly done and the business case was about half done. The web app and the video hadn't been started.
+   - Made a list of what each part needed for full credit and decided to build the biggest gaps first.
+
+2. Built the web app (app/index.html)
+   - A working app that runs in any web browser on a computer or a phone, with nothing to install.
+   - Six screens:
+     - Daily Spark: a Sketch, Study, and Masterpiece task each day, a streak counter, and the 30-day level-up check-in with "Not yet."
+     - My Projects: priority ranking, supplies marked "have" or "need to buy," cost totals, step times with drying time, and a deadline check.
+     - Import: paste a social media craft post, and it pulls out the supplies and steps and suggests a level. I choose private or shared.
+     - Library: starter tasks, shared tasks, and my own, with filters and a report button.
+     - Supply Shelf: what I own, plus a shopping list across all my projects.
+     - Notebook: a streak calendar, a private photo gallery, and my account.
+   - Followed the decisions from my earlier interview: no feed, likes, or ads; leveling up is never automatic; free with a .edu email; a backup email keeps the account after graduation.
+   - Tested every main feature automatically in a browser and checked that every screen fits a phone.
+   - Wrote a README that explains how to run the app (including on a phone), what's real versus simulated in the prototype, and screenshots.
+
+3. Connected the website to the app
+   - Pointed all the "Get the app," download, and sign-up buttons on the landing page (web-page.html) to the web app.
+
+4. Decided what was needed for full credit
+   - Asked how long it would take to make the app installable like Netflix (on a phone or in a browser tab). Learned it already runs in a browser. An installable version would take about an hour, and syncing one account across devices would take 1 to 2 days.
+   - Checked the rubric and confirmed neither is required, so I put my time into the video instead.
+
+5. Made the 30-second video ad (video/artistic-intelligence-ad.mp4)
+   - Chose a computer voice for the opening "Introducing... AI" joke and my own voice for the rest. Chose a fully animated ad instead of filming.
+   - The first version was animated in the same style as my website.
+   - Then I redirected it to look like a high-fashion magazine editorial: elegant, fierce, and still easy to read. It uses our own magazine name, "Artistic Intelligence, The Making Issue," not a real magazine's branding.
+   - The idea: being creative is front-page news. The ad ends on a magazine cover that reads "Creativity is the headline."
+   - Added post importing to the main ad and put "Pay once. Free with a .edu email" on the final cover, both from my earlier to-do list.
+   - The video is drawn and rendered entirely in code (visuals, captions, and the music: synth hum, record-scratch, runway beat), uses real screens from my app, and is captioned for viewers watching on mute.
+   - Updated ad-script.md to match the finished video and wrote a recording guide for my voice lines.
+
+FILES CREATED OR CHANGED TODAY
+   README.md, app/ (the web app and screenshots), video/ (the ad and its files), ad-script.md, web-page.html (button links)
+
+NEXT STEPS
+   - Thursday: record my seven voiceover lines and re-render the video with my voice.
+   - Business case: run the survey and interviews, add "what it costs them" with sourced numbers, double-check the two research studies, and connect the problem to my career field.
+   - Embed the video on the website, fix the iPhone/Android button labels, and add today's work to my work log.
+   - Zip the module4-app folder and turn it in by Friday, December 11.

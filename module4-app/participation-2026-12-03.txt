@@ -1,0 +1,58 @@
+MGMT 342 - Module 4 Build: Participation Summary
+Marley Renee
+Thursday, December 3, 2026
+Project: Artistic Intelligence ("AI," not that kind of AI)
+
+WHAT I DID TODAY
+
+Today I worked with Claude Code, an AI coding agent, to revise my video ad, give the whole project a new color scheme, finish the business case, and check every part of the project against the grading rubric before my December 11 deadline.
+
+1. Checked what was left for submission
+   - Reviewed my module4-app folder against the four graded parts and made a list of what was still open, ordered by what takes the longest.
+   - Decided to gather first-hand evidence through interviews instead of a survey.
+
+2. Rewrote parts of the ad script (ad-script.md)
+   - Changed the three "Unfinished" photos in the ad to my own examples: a thrift-store chair, half stripped of paint; a landscape painting that's only sketched; and two glue guns, the second one bought because I forgot I had the first.
+   - Changed the craft post in the import scene to UV resin paperweights themed for the Percy Jackson series.
+   - Later switched it to a light-up cardboard Riptide (Percy Jackson's sword), based on a RAD Builds YouTube tutorial and credited to them. It's also now the sample post in the web app.
+   - Changed the final cover headline to "Creativity has never needed a headline." and the tagline to "Make something today, and make today SOMETHING." Added the price, "$4.99 once," to the cover.
+   - Changed the last voice line to "The only AI that makes you an artist."
+   - Had the agent build my changes into the video. It drew new images, ran the post through my real web app, and used that screenshot in the ad so the phone screen matches the post.
+   - Gave the "Unfinished" scene more time so viewers can read the longer captions.
+
+3. Made a moodboard and redesigned the colors
+   - Imported from my Pinterest mood board: four Pantone colors, Red Riding Hood (burgundy), Rust, Green Envy (olive), and Deep Teal, plus textures like terracotta, rusted bronze, green stone, and teal silk.
+   - The old colors (black, white, and hot pink) felt too young. I wanted it to feel more classy and elegant, but still like a high-fashion magazine.
+   - Applied the new colors to all three parts that people see: the video ad, the landing page (web-page.html), and the web app. Retook every app screenshot so they match.
+   - Checked that text is still easy to read on the darker backgrounds, including the website's dark mode.
+
+4. Finished the business case
+   - Interviewed four people from a creative Discord community (November 30). All four asked to stay anonymous. Their answers are quoted word for word in evidence.md.
+   - Found and quoted public posts from crafting forums about unfinished projects and buying supplies that never get used.
+   - Checked both research studies against the published papers (Kaimal et al. 2016; Conner et al. 2018), corrected a few details, and added links.
+   - Researched what the problem costs people: craft industry data (AFCI), workplace stress (Gallup), and a study linking creative hobbies to better recovery from work (Eschleman et al. 2014). Left out statistics I couldn't trace to a real source.
+   - Compared existing tools (to-do apps, Pinterest, Ravelry, craft inventory apps, daily prompt challenges, and the recipe app Osta) and wrote down the gap my app fills.
+   - Set the price at $4.99, one time, free with a .edu email, and wrote down why.
+   - Built a first-year cost and revenue table for 1,000 users (200 free students): about $436 in costs, about $2,957 profit, and break-even at 103 paying users.
+   - Wrote my personal story, and connected the project to my career field, human resources and project management, through work-life balance.
+   - Wrote a one-page summary (business-case.md) with measurable goals for the first year and an honest section on what isn't proven yet.
+
+5. Improved the website and web app
+   - Embedded the video ad on the landing page, and changed the "iPhone" and "Android" buttons to "Open the app" and "Free with .edu," since the app runs in the browser.
+   - Added "Coming soon" tags to features that are planned but not built yet, and marked the same features in solution.md.
+   - Personalized the app's starter library with my own tasks, like a 100-word writing prompt, a positive headcanon about a character I don't like, and a necktie corset top. Added Writing as a craft.
+   - Made my thrift-store chair the sample project in the app and the example on the website, so the app, the ad, and the website all show the same project.
+
+6. Checked my project against the rubric
+   - Asked for an honest read of where each part would score and what could lose points, then fixed the biggest gaps in the business case, website, and app.
+
+FILES CREATED OR CHANGED TODAY
+   business-case.md (new), evidence.md, solution.md, ad-script.md, README.md, web-page.html, web-page.md, work-log.md, app/ (colors, starter library, sample post, sample project, screenshots), video/ (the ad, its code, screenshots, and the voice recording guide)
+
+NOTE
+   - The voiceover isn't recorded yet. The video still uses placeholder computer voices for my lines.
+
+NEXT STEPS
+   - Publish the updated site to GitHub Pages so the link in the ad works.
+   - Optional: send my interviewees a few follow-up questions about crafting and supplies.
+   - Zip the module4-app folder and turn it in by Friday, December 11.

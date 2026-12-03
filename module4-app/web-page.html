@@ -11,31 +11,31 @@
 <style>
 /* Layout: a magazine issue ("Issue 04, The Making Issue") whose cover and feature spreads are built around live app screens in phone frames. */
 :root {
-  --paper: #fbfbf9;
-  --ink: #161a17;
-  --muted: #5f6862;
-  --rule: #d9ddd8;
-  --mat: #2e6a55;
-  --mat-ink: #f2faf5;
-  --splat: #d93a70;
-  --marigold: #f2b632;
-  --screen: #ffffff;
-  --chip: #eef2ee;
+  --paper: #f4eee4;
+  --ink: #2b1117;
+  --muted: #6b5650;
+  --rule: #dccfc1;
+  --mat: #17434a;
+  --mat-ink: #f1eee6;
+  --splat: #a4461e;
+  --marigold: #8e8f2c;
+  --screen: #fffbf5;
+  --chip: #ede4d7;
   --font-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
   --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --font-hand: "Caveat", "Segoe Print", cursive;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #121513; --ink: #eceeea; --muted: #9ba49e; --rule: #2b312d;
-    --mat: #2a5e4c; --mat-ink: #eef8f2; --splat: #f0679a; --marigold: #f5c552;
-    --screen: #1b201d; --chip: #252c28; color-scheme: dark;
+    --paper: #1b0d11; --ink: #f1e8dc; --muted: #b8a398; --rule: #3b2328;
+    --mat: #3a7f87; --mat-ink: #eef3ef; --splat: #d8763f; --marigold: #b5b548;
+    --screen: #25131a; --chip: #311b21; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #121513; --ink: #eceeea; --muted: #9ba49e; --rule: #2b312d;
-  --mat: #2a5e4c; --mat-ink: #eef8f2; --splat: #f0679a; --marigold: #f5c552;
-  --screen: #1b201d; --chip: #252c28; color-scheme: dark;
+  --paper: #1b0d11; --ink: #f1e8dc; --muted: #b8a398; --rule: #3b2328;
+  --mat: #3a7f87; --mat-ink: #eef3ef; --splat: #d8763f; --marigold: #b5b548;
+  --screen: #25131a; --chip: #311b21; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
@@ -79,8 +79,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .coverlines b { display: block; font-family: var(--font-display); font-size: 21px; line-height: 1.1; margin-bottom: 4px; }
 
 /* Phone mockups */
-.phone { width: 290px; max-width: 100%; margin: 0 auto; border-radius: 42px; background: #0e100f; padding: 12px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); position: relative; }
-.phone::before { content: ""; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 84px; height: 22px; background: #0e100f; border-radius: 20px; z-index: 2; }
+.phone { width: 290px; max-width: 100%; margin: 0 auto; border-radius: 42px; background: #1a0a0e; padding: 12px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); position: relative; }
+.phone::before { content: ""; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 84px; height: 22px; background: #1a0a0e; border-radius: 20px; z-index: 2; }
 .screen { background: var(--screen); color: var(--ink); border-radius: 31px; padding: 46px 18px 22px; min-height: 540px; display: grid; gap: 14px; align-content: start; font-size: 14px; line-height: 1.4; overflow: hidden; }
 .s-head { display: flex; justify-content: space-between; align-items: baseline; }
 .s-title { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1; }
@@ -93,9 +93,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .spark .t { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; opacity: .85; }
 .spark .k { font-family: var(--font-hand); font-size: 30px; line-height: 1.05; }
 .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-.pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--marigold); color: #161a17; white-space: nowrap; }
+.pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--marigold); color: #2b1117; white-space: nowrap; }
 .pill.pink { background: var(--splat); color: #fff; }
 .pill.ok { background: var(--mat); color: var(--mat-ink); }
+.soon { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; color: var(--muted); white-space: nowrap; }
+.steps .soon { justify-self: start; margin-left: 0; }
 .streak { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
 .streak i { aspect-ratio: 1; border-radius: 4px; background: var(--mat); opacity: .9; }
 .streak i.off { background: var(--rule); }
@@ -110,7 +112,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .tl div.done::before { background: var(--mat); }
 .tl div.wait::before { border-color: var(--marigold); background: var(--marigold); }
 .post { border-radius: 14px; overflow: hidden; background: var(--chip); }
-.post .vid { height: 120px; background: repeating-linear-gradient(135deg, var(--mat) 0 14px, #3a7a63 14px 28px); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+.post .vid { height: 120px; background: repeating-linear-gradient(135deg, var(--mat) 0 14px, #215a62 14px 28px); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
 .post p { padding: 10px 12px; font-size: 13px; }
 .arrow-down { text-align: center; font-family: var(--font-hand); font-size: 24px; color: var(--splat); line-height: 1; }
 
@@ -164,6 +166,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .plan .btn { justify-self: start; }
 .plan.edu .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 
+/* Video ad */
+.ad-spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-block: 48px 8px; }
+@media (max-width: 880px) { .ad-spread { grid-template-columns: 1fr; gap: 28px; } }
+.ad-video { display: block; width: 100%; max-width: 340px; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 28px; background: var(--ink); box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); }
+
 /* Research sidebar + CTA */
 .research { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; padding-block: 72px; border-top: 1px solid var(--rule); margin-top: 72px; }
 @media (max-width: 760px) { .research { grid-template-columns: 1fr; gap: 20px; } }
@@ -186,8 +193,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 <header class="top">
   <div class="wrap nav">
     <a class="brand" href="#cover">Artistic <i>Intelligence</i></a>
-    <ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li></ul>
-    <a class="btn btn-ink" href="#pricing">Get the app</a>
+    <ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#ad">The ad</a></li><li><a href="#pricing">Pricing</a></li></ul>
+    <a class="btn btn-ink" href="app/index.html">Get the app</a>
   </div>
 </header>
 
@@ -201,8 +208,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         <span class="hook">Not that kind of <span style="color:var(--splat)">AI.</span></span>
         <p class="cover-dek">A planner for your craft and DIY projects, plus a small creative task every day. Finish what you started, and make something even on busy days.</p>
         <div class="stores">
-          <a class="store" href="#pricing"><small>Download for</small><b>iPhone</b></a>
-          <a class="store alt" href="#pricing"><small>Get it on</small><b>Android</b></a>
+          <a class="store" href="app/index.html"><small>Try it now</small><b>Open the app</b></a>
+          <a class="store alt" href="app/index.html"><small>Students</small><b>Free with .edu</b></a>
         </div>
         <ul class="coverlines">
           <li><b>Five minutes counts</b>Daily tasks in three sizes, from Sketch to Masterpiece.</li>
@@ -242,7 +249,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <div class="section-head label"><span>The problem</span><span>Page 2</span></div>
     <section class="article">
       <div class="body">
-        <p class="dropcap">There's a half-painted dresser in the garage, two of the same glue gun in the drawer, and you haven't made anything in a month.</p>
+        <p class="dropcap">There's a half-stripped chair from the thrift store in the corner, two of the same glue gun in the drawer, and you haven't made anything in a month.</p>
         <p>Big projects stall because nothing keeps track of what you own, what you need, what it costs, and how long the paint takes to dry. And on busy weeks, there's no small thing to make instead, so you make nothing.</p>
       </div>
       <p class="pull">You didn't run out of creativity. You ran out of a plan, and a place to start.</p>
@@ -261,30 +268,30 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         <ul>
           <li><b>Supply shelf:</b> know what you have before you buy.</li>
           <li><b>Step timeline:</b> honest time estimates, drying time included.</li>
-          <li><b>Budget view:</b> totals and cheaper swaps.</li>
+          <li><b>Budget view:</b> totals, plus cheaper swaps <span class="soon">Coming soon</span></li>
           <li><b>Priority ranking:</b> keep the project with the deadline on track.</li>
         </ul>
       </div>
       <div class="phone" aria-label="My Projects screen">
         <div class="screen">
-          <div class="s-head"><span class="s-title">Dresser redo</span><span class="pill pink">Due Sat</span></div>
+          <div class="s-head"><span class="s-title">Chair redo</span><span class="pill pink">Due Sat</span></div>
           <div class="card">
-            <div class="row"><b>Progress</b><span class="s-meta">3 of 7 steps</span></div>
-            <div class="bar"><span style="width:43%"></span></div>
+            <div class="row"><b>Progress</b><span class="s-meta">1 of 6 steps</span></div>
+            <div class="bar"><span style="width:17%"></span></div>
           </div>
           <div class="card list">
             <b>Supplies</b>
             <div class="row"><span>Sandpaper, 120 grit</span><span class="pill ok">Have</span></div>
-            <div class="row"><span>Chalk paint, sage</span><span class="pill ok">Have</span></div>
-            <div class="row"><span>Brass knobs (6)</span><span class="pill">Buy · $18</span></div>
-            <div class="row" style="border:0; padding:0"><span>Paste wax</span><span class="pill">Buy · $9</span></div>
+            <div class="row"><span>Primer</span><span class="pill ok">Have</span></div>
+            <div class="row"><span>Paint stripper</span><span class="pill">Buy · $14</span></div>
+            <div class="row" style="border:0; padding:0"><span>Chalk paint, deep teal</span><span class="pill">Buy · $22</span></div>
           </div>
           <div class="card tl">
             <b>Next up</b>
-            <div class="done"><span>Sand drawers</span><span class="s-meta">40–60 min</span></div>
-            <div><span>First coat</span><span class="s-meta">1–1.5 hr</span></div>
-            <div class="wait"><span>Paint dries</span><span class="s-meta">4 hr</span></div>
-            <div><span>Second coat</span><span class="s-meta">1 hr</span></div>
+            <div class="done"><span>Strip the back and seat</span><span class="s-meta">1–2 hr</span></div>
+            <div><span>Strip the legs</span><span class="s-meta">1–2 hr</span></div>
+            <div><span>Sand everything</span><span class="s-meta">1–1.5 hr</span></div>
+            <div class="wait"><span>Primer dries</span><span class="s-meta">4 hr</span></div>
           </div>
         </div>
       </div>
@@ -350,7 +357,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <div class="section-head label"><span>How it works</span><span>Page 4</span></div>
     <ol class="steps">
       <li><b>Tell it what you like.</b>Painting, sewing, woodworking, paper, anything.</li>
-      <li><b>Add your projects.</b>Describe them, paste a tutorial link, or share a post.</li>
+      <li><b>Add your projects.</b>Describe them or share a post. Tutorial links <span class="soon">Coming soon</span></li>
       <li><b>Open it each day.</b>Work on a project step or take today's Spark.</li>
       <li><b>Watch it add up.</b>A private photo gallery and a streak of every day you made something.</li>
     </ol>
@@ -365,21 +372,36 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     </div>
   </section>
 
+  <div class="wrap" id="ad" style="padding-top:72px">
+    <div class="section-head label"><span>The ad</span><span>Page 5</span></div>
+    <section class="ad-spread">
+      <div class="copy">
+        <span class="label">Watch</span>
+        <h3>Creativity has never needed <em>a headline.</em></h3>
+        <p class="lede">About thirty seconds, drawn frame by frame in code. Captioned, so it works with the sound off.</p>
+      </div>
+      <video class="ad-video" controls playsinline preload="none" poster="video/poster.png" aria-label="Artistic Intelligence video ad, 30 seconds, captioned">
+        <source src="video/artistic-intelligence-ad.mp4" type="video/mp4">
+        <a href="video/artistic-intelligence-ad.mp4">Watch the ad (MP4)</a>
+      </video>
+    </section>
+  </div>
+
   <div class="wrap" id="pricing" style="padding-top:72px">
-    <div class="section-head label"><span>Pricing</span><span>Page 5</span></div>
+    <div class="section-head label"><span>Pricing</span><span>Page 6</span></div>
     <h2 class="big-h">Pay once. <em>Keep it.</em></h2>
     <div class="pricing">
       <div class="plan">
         <span class="label">Everyone</span>
-        <span class="name">One-time purchase</span>
+        <span class="name">$4.99, one time</span>
         <ul><li>Every feature, forever</li><li>No subscription</li><li>No ads, ever</li></ul>
-        <a class="btn btn-ink" href="#pricing">Get Artistic Intelligence</a>
+        <a class="btn btn-ink" href="app/index.html">Get Artistic Intelligence</a>
       </div>
       <div class="plan edu">
         <span class="label">Students &amp; educators</span>
         <span class="name">Free with .edu</span>
         <ul><li>Sign up with a valid .edu email</li><li>Add a backup email at sign-up</li><li>Your account and free access stay with you after graduation</li></ul>
-        <a class="btn" href="#pricing">Sign up with .edu</a>
+        <a class="btn" href="app/index.html">Sign up with .edu</a>
       </div>
     </div>
   </div>
@@ -396,8 +418,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <section class="final">
       <h2>Make something <em>today.</em></h2>
       <div class="stores" style="margin:0">
-        <a class="store" href="#pricing"><small>Download for</small><b>iPhone</b></a>
-        <a class="store alt" href="#pricing"><small>Get it on</small><b>Android</b></a>
+        <a class="store" href="app/index.html"><small>Try it now</small><b>Open the app</b></a>
+        <a class="store alt" href="app/index.html"><small>Students</small><b>Free with .edu</b></a>
       </div>
     </section>
   </div>
