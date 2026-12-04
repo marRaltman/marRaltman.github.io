@@ -115,11 +115,17 @@ I answered five questions about what was missing or vague:
 - Recorded my seven voiceover lines and re-rendered the ad in my own voice. It now runs 37 seconds, and I kept that length rather than rushing the lines.
 - My phone recordings came in much quieter than the computer voice, so the render now raises each of my lines to match it.
 
+**7. Submission zip**
+- Zipped the `module4-app` folder to `module4-app.zip` on my Desktop (49 files, 21.1 MB). It includes my seven voice line files but not the raw recording.
+
 ### Pushed to GitHub today
 1. Module 4 web app, video ad, business case, and new color scheme
 2. A link fix so marraltman.github.io/module4-app opens the landing page
+3. The ad with my voiceover, and the website updated to say 37 seconds
+4. Removed my raw voiceover recording from the site (it stays on my computer, and a `.gitignore` keeps it from being published again)
 
 ### Still to do
 - [x] Publish the updated site to GitHub Pages so the link in the ad works.
-- [ ] Publish the video with my voice.
-- [ ] Zip the `module4-app` folder and turn it in by Friday, December 11.
+- [x] Publish the video with my voice.
+- [x] Zip the `module4-app` folder.
+- [ ] Turn in `module4-app.zip` by Friday, December 11.
