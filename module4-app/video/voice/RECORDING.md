@@ -1,6 +1,8 @@
 # Recording the voiceover
 
-Line 01 ("Introducing… AI.") is the computer voice on purpose. Lines 02–08 are yours. Until you record them, the video uses the placeholder computer voice in `placeholder/`.
+Line 01 ("Introducing… AI.") is the computer voice on purpose. Lines 02–08 are yours.
+
+**Recorded December 3, 2026.** All seven lines were recorded in one take (`New Recording 25.m4a`) and split at the pauses into `02.wav`–`08.wav`. To re-record a line, replace its file and re-render. A line with no file falls back to the placeholder computer voice in `placeholder/`.
 
 ## Lines
 

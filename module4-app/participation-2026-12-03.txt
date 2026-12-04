@@ -46,13 +46,14 @@ Today I worked with Claude Code, an AI coding agent, to revise my video ad, give
 6. Checked my project against the rubric
    - Asked for an honest read of where each part would score and what could lose points, then fixed the biggest gaps in the business case, website, and app.
 
-FILES CREATED OR CHANGED TODAY
-   business-case.md (new), evidence.md, solution.md, ad-script.md, README.md, web-page.html, web-page.md, work-log.md, app/ (colors, starter library, sample post, sample project, screenshots), video/ (the ad, its code, screenshots, and the voice recording guide)
+7. Recorded the voiceover
+   - Recorded my seven voiceover lines and re-rendered the ad in my own voice. The computer voice is only used for the opening "Introducing... AI" joke, on purpose.
+   - With my natural pacing the ad runs 37 seconds. I chose to keep that length rather than rush the lines.
 
-NOTE
-   - The voiceover isn't recorded yet. The video still uses placeholder computer voices for my lines.
+FILES CREATED OR CHANGED TODAY
+   business-case.md (new), evidence.md, solution.md, ad-script.md, README.md, web-page.html, web-page.md, work-log.md, app/ (colors, starter library, sample post, sample project, screenshots), video/ (the ad, its code, screenshots, and my voice recordings)
 
 NEXT STEPS
-   - Publish the updated site to GitHub Pages so the link in the ad works.
+   - Published the updated site to GitHub Pages today. Next: publish the version with my voice.
    - Optional: send my interviewees a few follow-up questions about crafting and supplies.
    - Zip the module4-app folder and turn it in by Friday, December 11.

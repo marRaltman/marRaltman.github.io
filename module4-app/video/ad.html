@@ -21,7 +21,7 @@
 
 <script src="lib/mp4-muxer.js"></script>
 <script>
-/* Artistic Intelligence: 30-second vertical ad, styled as a fashion-magazine editorial.
+/* Artistic Intelligence: vertical video ad (about 37 seconds with Marley's voice), styled as a fashion-magazine editorial.
    Our own magazine ("Artistic Intelligence, The Making Issue"), not any real publication's branding.
    Every frame is drawn on a canvas. The soundtrack is synthesized with Web Audio, plus voice clips.
    Voice: voice/01-robot.wav is the computer voice. Lines 02–08 use Marley's recordings if they exist
@@ -433,6 +433,13 @@ function loadBytes(url) {
   });
 }
 const decodeCtx = new OfflineAudioContext(1, 1, SR);
+/* Speech loudness: RMS of the louder 50 ms frames, so pauses inside a line don't drag it down. */
+function speechRms(buf) {
+  const d = buf.getChannelData(0), hop = Math.floor(buf.sampleRate * 0.05), fr = [];
+  for (let i = 0; i + hop <= d.length; i += hop) { let s = 0; for (let k = i; k < i + hop; k++) s += d[k] * d[k]; fr.push(Math.sqrt(s / hop)); }
+  const mx = Math.max(...fr), act = fr.filter((v) => v > mx * 0.2);
+  return Math.sqrt(act.reduce((a, v) => a + v * v, 0) / Math.max(1, act.length)) || 0.1;
+}
 function trimSilence(buf) {
   const d = buf.getChannelData(0), th = 0.012; let a = 0, b = d.length - 1;
   while (a < b && Math.abs(d[a]) < th) a++; while (b > a && Math.abs(d[b]) < th) b--;
@@ -444,7 +451,7 @@ async function loadVoice(line) {
   const tries = line.robot ? ["voice/01-robot.wav"] : ["m4a", "mp3", "wav"].map((e) => `voice/${line.id}.${e}`).concat([`voice/placeholder/${line.id}.wav`]);
   for (const u of tries) {
     const bytes = await loadBytes(u); if (!bytes) continue;
-    try { const b = await decodeCtx.decodeAudioData(bytes); const tb = trimSilence(b); tb.src = u; return tb; } catch (e) { /* not decodable, try next */ }
+    try { const b = await decodeCtx.decodeAudioData(bytes); const tb = trimSilence(b); tb.src = u; tb.rms = speechRms(tb); return tb; } catch (e) { /* not decodable, try next */ }
   }
   throw new Error("Missing voice clip " + line.id + ". If you double-clicked this file, run it with: node video/render.mjs --preview");
 }
@@ -508,7 +515,12 @@ async function renderAudio() {
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 3200;
       const dl = ctx.createDelay(); dl.delayTime.value = 0.09; const fb = ctx.createGain(); fb.gain.value = 0.35;
       src.connect(f); f.connect(voiceBus); f.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(voiceBus);
-    } else src.connect(voiceBus);
+    } else {
+      // level every recorded line to the computer voice's loudness (phone recordings come in much quieter)
+      // x1.3 makes up for the echo and synth hum that make the computer voice sound bigger
+      const lv = ctx.createGain(); lv.gain.value = clamp((1.3 * TL[0].buf.rms) / s.buf.rms, 0.5, 6);
+      src.connect(lv).connect(voiceBus);
+    }
     src.start(s.vStart);
     if (i > 0) { music.gain.setTargetAtTime(0.38, s.vStart - 0.05, 0.08); music.gain.setTargetAtTime(1, s.vStart + s.vDur + 0.05, 0.25); }
   });
@@ -568,7 +580,7 @@ window.AD = { ready: (async () => {
   drawFrame(TL[TL.length - 1].start + 2.5);
   const play = document.getElementById("play"); play.disabled = false; play.onclick = preview;
   status(`Ready · ${TOTAL.toFixed(1)} s · voices: ${voices.map((v) => v.src.replace("voice/", "")).join(", ")}`);
-  return { total: TOTAL, voices: voices.map((v) => v.src), scenes: TL.map((s) => [s.name, +s.start.toFixed(2), +s.dur.toFixed(2)]) };
+  return { total: TOTAL, voices: voices.map((v) => v.src), gains: voices.map((v) => +((1.3 * voices[0].rms) / v.rms).toFixed(2)), scenes: TL.map((s) => [s.name, +s.start.toFixed(2), +s.dur.toFixed(2)]) };
 })().catch((e) => { status(e.message); throw e; }),
   renderMp4, drawFrame, get total() { return TOTAL; } };
 })();

@@ -111,12 +111,15 @@ I answered five questions about what was missing or vague:
 - Personalized the starter library with my own tasks and added Writing as a craft.
 - Replaced the sample project with my thrift-store chair ("Refinish the thrift-store chair"), so the app, the ad, and the website all show the same project.
 
-### Pushed to GitHub today
-- Nothing. Saved locally only.
+**6. Voiceover**
+- Recorded my seven voiceover lines and re-rendered the ad in my own voice. It now runs 37 seconds, and I kept that length rather than rushing the lines.
+- My phone recordings came in much quieter than the computer voice, so the render now raises each of my lines to match it.
 
-### Notes
-- The voiceover isn't recorded yet. The video uses placeholder computer voices for my lines.
+### Pushed to GitHub today
+1. Module 4 web app, video ad, business case, and new color scheme
+2. A link fix so marraltman.github.io/module4-app opens the landing page
 
 ### Still to do
-- [ ] Publish the updated site to GitHub Pages so the link in the ad works.
+- [x] Publish the updated site to GitHub Pages so the link in the ad works.
+- [ ] Publish the video with my voice.
 - [ ] Zip the `module4-app` folder and turn it in by Friday, December 11.

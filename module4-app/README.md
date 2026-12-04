@@ -8,7 +8,7 @@ This folder is a MGMT 342 Module 4 project with four parts:
 | --- | --- |
 | Web app | [`app/index.html`](app/index.html) |
 | Website (landing page) | [`web-page.html`](web-page.html), built from [`web-page.md`](web-page.md) |
-| Video (30-second ad) | [`video/artistic-intelligence-ad.mp4`](video/artistic-intelligence-ad.mp4), script in [`ad-script.md`](ad-script.md) |
+| Video (37-second ad) | [`video/artistic-intelligence-ad.mp4`](video/artistic-intelligence-ad.mp4), script in [`ad-script.md`](ad-script.md) |
 | Business case | **[`business-case.md`](business-case.md)** (one-page summary), with details in [`problem.md`](problem.md), [`evidence.md`](evidence.md), and [`solution.md`](solution.md) |
 
 ---
@@ -95,7 +95,7 @@ module4-app/
 │   ├── library.js     starter tasks, sample shared tasks, sample post
 │   └── screenshots/   phone-size screenshots
 ├── video/
-│   ├── artistic-intelligence-ad.mp4   the 30-second ad (vertical, 1080 x 1920)
+│   ├── artistic-intelligence-ad.mp4   the 37-second ad (vertical, 1080 x 1920)
 │   ├── ad.html        the ad, drawn frame by frame in code (open with --preview to watch)
 │   ├── render.mjs     turns ad.html into the MP4 using Chrome
 │   ├── assets/        app screenshots used in the ad
@@ -103,7 +103,7 @@ module4-app/
 │   └── lib/           mp4-muxer (MIT license), packs video and audio into the MP4
 ├── web-page.html      landing page
 ├── web-page.md        landing page copy
-├── ad-script.md       30-second ad script
+├── ad-script.md       ad script
 ├── business-case.md   business case: one-page summary
 ├── problem.md         business case: the problem
 ├── evidence.md        business case: evidence
@@ -115,7 +115,7 @@ The fonts load from Google Fonts. Without internet, the app still works and fall
 
 ## The video
 
-- **Watch it:** open `video/artistic-intelligence-ad.mp4`. It's 30 seconds, vertical, with captions.
+- **Watch it:** open `video/artistic-intelligence-ad.mp4`. It's 37 seconds, vertical, with captions, in my own voice.
 - **Re-make it** (for example, after recording new voice lines): from the `module4-app` folder, run `node video/render.mjs`. You need Node 22 or newer and Google Chrome. There's nothing to install.
 - **Preview with a Play button:** run `node video/render.mjs --preview`.
 

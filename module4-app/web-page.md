@@ -69,7 +69,7 @@ See a craft on TikTok, Instagram, or Pinterest? Share the post to Artistic Intel
 
 ### Creativity has never needed *a headline.*
 
-About thirty seconds, drawn frame by frame in code. Captioned, so it works with the sound off.
+Thirty-seven seconds, drawn frame by frame in code and voiced by me. Captioned, so it works with the sound off.
 
 *(Embedded video: `video/artistic-intelligence-ad.mp4`, with the final cover as its preview image.)*
 

@@ -10,7 +10,7 @@ The name is a deliberate play on "artificial intelligence." Keep the full name "
 2. `evidence.md` — data and observations that show the problem is real.
 3. `solution.md` — what the app does, mapped back to each problem point.
 4. `web-page.md` — landing-page copy for the app.
-5. `ad-script.md` — a 30-second video ad script.
+5. `ad-script.md` — the video ad script (37 seconds with Marley's voice).
 6. `business-case.md` — one-page summary of the business case, linking to the files above. Keep its numbers in sync with them.
 
 If the problem changes, update the files downstream of it so they stay consistent.

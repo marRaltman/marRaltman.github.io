@@ -67,6 +67,7 @@ try {
   const info = await run("AD.ready");
   console.log(`Length: ${info.total.toFixed(1)} s`);
   console.log("Voices:", info.voices.join(", "));
+  if (info.gains) console.log("Voice boost (x):", info.gains.slice(1).join(", "));
   console.log("Scenes:", info.scenes.map(([n, s, d]) => `${n} ${s}s (+${d}s)`).join(" · "));
 
   if (args[0] === "--stills") {
